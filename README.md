@@ -14,6 +14,7 @@ Create a `server/.env` file with your local configuration:
 ```env
 PORT=5000
 DATABASE_URL=postgres://<username>:<password>@localhost:5432/sweety_db
+JWT_SECRET=<your_jwt_secret>
 ```
 
 ### 2. Start PostgreSQL

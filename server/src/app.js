@@ -1,6 +1,9 @@
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
+const authRoutes = require('./routes/auth');
+const readingsRoutes = require('./routes/readings');
+const reportsRoutes = require('./routes/reports');
 
 const app = express();
 
@@ -16,5 +19,9 @@ app.get('/api/health', async (req, res) => {
     res.status(500).json({ status: 'error', db: 'disconnected' });
   }
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/readings', readingsRoutes);
+app.use('/api/reports', reportsRoutes);
 
 module.exports = app;
