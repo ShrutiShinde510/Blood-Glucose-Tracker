@@ -10,10 +10,10 @@ A web app for tracking daily blood glucose readings and viewing daily and monthl
 ## Setup
 
 ### 1. Environment Variables
-Create a `server/.env` file with:
+Create a `server/.env` file with your local configuration:
 ```env
 PORT=5000
-DATABASE_URL=postgres://sweety:sweety_password@localhost:5432/sweety_db
+DATABASE_URL=postgres://<username>:<password>@localhost:5432/sweety_db
 ```
 
 ### 2. Start PostgreSQL
