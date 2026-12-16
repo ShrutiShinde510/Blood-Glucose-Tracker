@@ -30,3 +30,13 @@ export function formatDisplayDate(dateStr) {
     year: 'numeric',
   });
 }
+
+export function getGlucoseStatus(value) {
+  if (value < 70) {
+    return { label: 'Low', className: 'badge-low' };
+  }
+  if (value <= 140) {
+    return { label: 'Normal', className: 'badge-normal' };
+  }
+  return { label: 'High', className: 'badge-high' };
+}

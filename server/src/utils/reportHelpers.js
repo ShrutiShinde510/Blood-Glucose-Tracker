@@ -48,7 +48,79 @@ function formatSummaryRow(row, range) {
   };
 }
 
+const SUMMARY_SQL = `
+  SELECT
+    MAX(value) AS highest,
+    MIN(value) AS lowest,
+    ROUND(AVG(value), 1) AS average,
+    COUNT(*)::int AS count
+  FROM readings
+  WHERE user_id = $1 AND reading_date >= $2 AND reading_date <= $3
+`;
+
+const SLOT_ORDER_SQL = `
+  CASE slot
+    WHEN 'morning_fasting' THEN 1
+    WHEN 'after_breakfast' THEN 2
+    WHEN 'after_lunch' THEN 3
+    WHEN 'after_dinner' THEN 4
+    ELSE 5
+  END
+`;
+
+async function fetchUserReports(pool, userId, selectedDate) {
+  const ranges = getReportRanges(selectedDate);
+
+  const [
+    dailySummaryRes,
+    dailyReadingsRes,
+    mtdSummaryRes,
+    mtdReadingsRes,
+    monthlySummaryRes,
+  ] = await Promise.all([
+    pool.query(SUMMARY_SQL, [userId, ranges.daily.startDate, ranges.daily.endDate]),
+    pool.query(
+      `SELECT id, TO_CHAR(reading_date, 'YYYY-MM-DD') AS date, slot, value
+       FROM readings
+       WHERE user_id = $1 AND reading_date = $2
+       ORDER BY ${SLOT_ORDER_SQL} ASC`,
+      [userId, selectedDate]
+    ),
+    pool.query(SUMMARY_SQL, [
+      userId,
+      ranges.monthToDate.startDate,
+      ranges.monthToDate.endDate,
+    ]),
+    pool.query(
+      `SELECT id, TO_CHAR(reading_date, 'YYYY-MM-DD') AS date, slot, value
+       FROM readings
+       WHERE user_id = $1 AND reading_date >= $2 AND reading_date <= $3
+       ORDER BY reading_date ASC, ${SLOT_ORDER_SQL} ASC`,
+      [userId, ranges.monthToDate.startDate, ranges.monthToDate.endDate]
+    ),
+    pool.query(SUMMARY_SQL, [
+      userId,
+      ranges.monthly.startDate,
+      ranges.monthly.endDate,
+    ]),
+  ]);
+
+  return {
+    date: selectedDate,
+    daily: {
+      ...formatSummaryRow(dailySummaryRes.rows[0], ranges.daily),
+      readings: dailyReadingsRes.rows,
+    },
+    monthToDate: {
+      ...formatSummaryRow(mtdSummaryRes.rows[0], ranges.monthToDate),
+      readings: mtdReadingsRes.rows,
+    },
+    monthly: formatSummaryRow(monthlySummaryRes.rows[0], ranges.monthly),
+  };
+}
+
 module.exports = {
   getReportRanges,
   formatSummaryRow,
+  fetchUserReports,
 };

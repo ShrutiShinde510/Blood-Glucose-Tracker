@@ -4,6 +4,7 @@ const pool = require('./db');
 const authRoutes = require('./routes/auth');
 const readingsRoutes = require('./routes/readings');
 const reportsRoutes = require('./routes/reports');
+const doctorRoutes = require('./routes/doctor');
 
 const app = express();
 
@@ -23,5 +24,6 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/readings', readingsRoutes);
 app.use('/api/reports', reportsRoutes);
+app.use('/api/doctor', doctorRoutes);
 
 module.exports = app;

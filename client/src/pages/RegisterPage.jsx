@@ -42,6 +42,10 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-wrapper">
+      <div className="auth-brand">
+        <span className="brand-mark">Sweety</span>
+        <p className="muted-text">Blood Glucose Tracker</p>
+      </div>
       <div className="card">
         <h1>Create an account</h1>
         {error && <div className="error-box">{error}</div>}

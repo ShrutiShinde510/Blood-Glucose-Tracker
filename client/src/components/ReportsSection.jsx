@@ -3,6 +3,7 @@ import { apiRequest } from '../api';
 import {
   SLOT_LABELS,
   formatDisplayDate,
+  getGlucoseStatus,
   getTodayDateString,
 } from '../constants/slots';
 import MonthlyChart from './MonthlyChart';
@@ -43,7 +44,11 @@ function ReportCard({ title, subtitle, summary }) {
   );
 }
 
-export default function ReportsSection({ refreshKey }) {
+export default function ReportsSection({
+  refreshKey = 0,
+  endpoint = '/api/reports',
+  title = 'Reports',
+}) {
   const [selectedDate, setSelectedDate] = useState(getTodayDateString());
   const [reports, setReports] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -54,7 +59,7 @@ export default function ReportsSection({ refreshKey }) {
     setError('');
     try {
       const data = await apiRequest(
-        `/api/reports?date=${encodeURIComponent(selectedDate)}`
+        `${endpoint}?date=${encodeURIComponent(selectedDate)}`
       );
       setReports(data);
     } catch (err) {
@@ -62,7 +67,7 @@ export default function ReportsSection({ refreshKey }) {
     } finally {
       setLoading(false);
     }
-  }, [selectedDate, refreshKey]);
+  }, [endpoint, selectedDate, refreshKey]);
 
   useEffect(() => {
     loadReports();
@@ -71,7 +76,7 @@ export default function ReportsSection({ refreshKey }) {
   return (
     <div className="card">
       <div className="section-header">
-        <h2>Reports</h2>
+        <h2>{title}</h2>
         <div className="filter-group">
           <label htmlFor="report-date" className="muted-text">
             Report date:
@@ -125,12 +130,20 @@ export default function ReportsSection({ refreshKey }) {
               </p>
             ) : (
               <ul className="daily-list">
-                {reports.daily.readings.map((item) => (
-                  <li key={item.id} className="daily-list-item">
-                    <span>{SLOT_LABELS[item.slot] || item.slot}</span>
-                    <strong>{item.value} mg/dl</strong>
-                  </li>
-                ))}
+                {reports.daily.readings.map((item) => {
+                  const status = getGlucoseStatus(item.value);
+                  return (
+                    <li key={item.id} className="daily-list-item">
+                      <span>{SLOT_LABELS[item.slot] || item.slot}</span>
+                      <div className="daily-item-right">
+                        <strong>{item.value} mg/dl</strong>
+                        <span className={`badge ${status.className}`}>
+                          {status.label}
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

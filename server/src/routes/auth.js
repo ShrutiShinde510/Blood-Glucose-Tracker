@@ -8,7 +8,7 @@ const router = express.Router();
 
 function createToken(user) {
   return jwt.sign(
-    { userId: user.id, email: user.email },
+    { userId: user.id, email: user.email, role: user.role || 'patient' },
     process.env.JWT_SECRET,
     { expiresIn: '7d' }
   );
@@ -37,8 +37,8 @@ router.post('/register', async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const result = await pool.query(
-      'INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email, created_at',
-      [name, email, passwordHash]
+      'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id, name, email, role, created_at',
+      [name, email, passwordHash, 'patient']
     );
 
     const user = result.rows[0];
@@ -61,7 +61,7 @@ router.post('/login', async (req, res) => {
     }
 
     const result = await pool.query(
-      'SELECT id, name, email, password_hash FROM users WHERE email = $1',
+      'SELECT id, name, email, role, password_hash FROM users WHERE email = $1',
       [email]
     );
 
@@ -79,6 +79,7 @@ router.post('/login', async (req, res) => {
       id: userRow.id,
       name: userRow.name,
       email: userRow.email,
+      role: userRow.role || 'patient',
     };
     const token = createToken(user);
 
@@ -92,7 +93,7 @@ router.post('/login', async (req, res) => {
 router.get('/me', requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT id, name, email, created_at FROM users WHERE id = $1',
+      'SELECT id, name, email, role, created_at FROM users WHERE id = $1',
       [req.user.id]
     );
 

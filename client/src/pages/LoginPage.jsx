@@ -33,8 +33,12 @@ export default function LoginPage() {
 
   return (
     <div className="auth-wrapper">
+      <div className="auth-brand">
+        <span className="brand-mark">Sweety</span>
+        <p className="muted-text">Blood Glucose Tracker</p>
+      </div>
       <div className="card">
-        <h1>Log in to Sweety</h1>
+        <h1>Log in</h1>
         {error && <div className="error-box">{error}</div>}
 
         <form onSubmit={handleSubmit}>

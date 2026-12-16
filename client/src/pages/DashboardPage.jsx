@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../api';
 import { useAuth } from '../context/AuthContext';
+import { getTodayDateString } from '../constants/slots';
+import TodayProgress from '../components/TodayProgress';
 import ReadingForm from '../components/ReadingForm';
 import ReadingsList from '../components/ReadingsList';
 import ReportsSection from '../components/ReportsSection';
+import DoctorDashboard from '../components/DoctorDashboard';
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
+  const isDoctor = user?.role === 'doctor';
 
   const [readings, setReadings] = useState([]);
+  const [todayReadings, setTodayReadings] = useState([]);
   const [loadingReadings, setLoadingReadings] = useState(true);
   const [pageError, setPageError] = useState('');
   const [filterDate, setFilterDate] = useState('');
@@ -16,18 +21,26 @@ export default function DashboardPage() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const loadReadings = useCallback(async () => {
+    if (isDoctor) return;
     setLoadingReadings(true);
     setPageError('');
     try {
+      const today = getTodayDateString();
       const query = filterDate ? `?date=${encodeURIComponent(filterDate)}` : '';
-      const data = await apiRequest(`/api/readings${query}`);
-      setReadings(data.readings);
+
+      const [listData, todayData] = await Promise.all([
+        apiRequest(`/api/readings${query}`),
+        apiRequest(`/api/readings?date=${encodeURIComponent(today)}`),
+      ]);
+
+      setReadings(listData.readings);
+      setTodayReadings(todayData.readings);
     } catch (err) {
       setPageError(err.message);
     } finally {
       setLoadingReadings(false);
     }
-  }, [filterDate]);
+  }, [filterDate, isDoctor]);
 
   useEffect(() => {
     loadReadings();
@@ -59,34 +72,46 @@ export default function DashboardPage() {
   return (
     <div>
       <header className="navbar">
-        <span className="navbar-brand">Sweety</span>
+        <div className="navbar-brand-group">
+          <span className="navbar-brand">Sweety</span>
+          <span className="navbar-tag">Glucose Tracker</span>
+        </div>
         <div className="navbar-user">
-          <span>Hi, {user?.name}</span>
-          <button type="button" className="btn btn-secondary" onClick={logout}>
+          <span>{user?.name}</span>
+          {isDoctor && <span className="role-badge">Doctor</span>}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={logout}>
             Log out
           </button>
         </div>
       </header>
 
       <main className="container">
-        {pageError && <div className="error-box">{pageError}</div>}
+        {isDoctor ? (
+          <DoctorDashboard />
+        ) : (
+          <>
+            {pageError && <div className="error-box">{pageError}</div>}
 
-        <ReadingForm
-          editingReading={editingReading}
-          onSaved={handleSaved}
-          onCancelEdit={() => setEditingReading(null)}
-        />
+            <TodayProgress readings={todayReadings} />
 
-        <ReportsSection refreshKey={refreshKey} />
+            <ReadingForm
+              editingReading={editingReading}
+              onSaved={handleSaved}
+              onCancelEdit={() => setEditingReading(null)}
+            />
 
-        <ReadingsList
-          readings={readings}
-          loading={loadingReadings}
-          filterDate={filterDate}
-          onFilterDateChange={setFilterDate}
-          onEdit={(reading) => setEditingReading(reading)}
-          onDelete={handleDelete}
-        />
+            <ReportsSection refreshKey={refreshKey} />
+
+            <ReadingsList
+              readings={readings}
+              loading={loadingReadings}
+              filterDate={filterDate}
+              onFilterDateChange={setFilterDate}
+              onEdit={(reading) => setEditingReading(reading)}
+              onDelete={handleDelete}
+            />
+          </>
+        )}
       </main>
     </div>
   );

@@ -1,4 +1,4 @@
-import { SLOT_LABELS, formatDisplayDate } from '../constants/slots';
+import { SLOT_LABELS, formatDisplayDate, getGlucoseStatus } from '../constants/slots';
 
 export default function ReadingsList({
   readings,
@@ -51,31 +51,37 @@ export default function ReadingsList({
               </tr>
             </thead>
             <tbody>
-              {readings.map((reading) => (
-                <tr key={reading.id}>
-                  <td>{formatDisplayDate(reading.date)}</td>
-                  <td>{SLOT_LABELS[reading.slot] || reading.slot}</td>
-                  <td>
-                    <strong>{reading.value}</strong> mg/dl
-                  </td>
-                  <td className="actions-cell">
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      onClick={() => onEdit(reading)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm"
-                      onClick={() => onDelete(reading.id)}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
+              {readings.map((reading) => {
+                const status = getGlucoseStatus(reading.value);
+                return (
+                  <tr key={reading.id}>
+                    <td>{formatDisplayDate(reading.date)}</td>
+                    <td>{SLOT_LABELS[reading.slot] || reading.slot}</td>
+                    <td>
+                      <strong>{reading.value}</strong> mg/dl{' '}
+                      <span className={`badge ${status.className}`}>
+                        {status.label}
+                      </span>
+                    </td>
+                    <td className="actions-cell">
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => onEdit(reading)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={() => onDelete(reading.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

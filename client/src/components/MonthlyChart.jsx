@@ -46,9 +46,9 @@ export default function MonthlyChart({ readings }) {
             <Line
               type="monotone"
               dataKey="value"
-              stroke="#2563eb"
-              strokeWidth={2}
-              dot={{ r: 4 }}
+              stroke="#0f766e"
+              strokeWidth={2.25}
+              dot={{ r: 4, fill: '#0f766e' }}
               activeDot={{ r: 6 }}
             />
           </LineChart>

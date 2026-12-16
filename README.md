@@ -60,8 +60,8 @@ npm install
 npm run seed
 ```
 Demo credentials created by the seed script:
-- **Email:** `demo@sweety.app`
-- **Password:** `password123`
+- **Patient:** `demo@sweety.app` / `password123`
+- **Doctor:** `doctor@sweety.app` / `password123` (assigned to `demo@sweety.app` and `ravi@sweety.app`)
 
 Install frontend packages:
 ```bash
@@ -100,6 +100,8 @@ npm test
 - `PUT /api/readings/:id` — Update a reading
 - `DELETE /api/readings/:id` — Delete a reading
 - `GET /api/reports?date=YYYY-MM-DD` — Daily, month-to-date, and previous-month summaries
+- `GET /api/doctor/patients` — List patients assigned to the logged-in doctor
+- `GET /api/doctor/patients/:patientId/reports?date=YYYY-MM-DD` — View an assigned patient's reports
 
 ## Screenshots / Demo
 *(Add screenshots or a link to a 2–3 minute screen recording here before submitting.)*
