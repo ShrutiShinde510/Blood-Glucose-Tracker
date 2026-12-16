@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 const bcrypt = require('bcryptjs');
@@ -40,6 +41,17 @@ async function seedReadingsForUser(userId, readings) {
 
 async function seed() {
   try {
+    const schemaSql = fs.readFileSync(
+      path.resolve(__dirname, '../../database/schema.sql'),
+      'utf8'
+    );
+    const migrationSql = fs.readFileSync(
+      path.resolve(__dirname, '../../database/002_doctor_role.sql'),
+      'utf8'
+    );
+    await pool.query(schemaSql);
+    await pool.query(migrationSql);
+
     const demoPassword = 'password123';
     const passwordHash = await bcrypt.hash(demoPassword, 10);
 

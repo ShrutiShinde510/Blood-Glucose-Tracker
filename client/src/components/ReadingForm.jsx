@@ -91,7 +91,7 @@ export default function ReadingForm({ editingReading, onSaved, onCancelEdit }) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} noValidate autoComplete="off">
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="reading-date">Date</label>
@@ -124,6 +124,7 @@ export default function ReadingForm({ editingReading, onSaved, onCancelEdit }) {
               id="reading-value"
               type="text"
               inputMode="numeric"
+              autoComplete="off"
               value={value}
               onChange={(e) => setValue(e.target.value)}
               placeholder="e.g. 110"

@@ -52,16 +52,12 @@ If you already have a local PostgreSQL server instead of Docker, create `sweety_
 psql -U postgres -d sweety_db -f database/schema.sql
 ```
 
-### 3. Install Dependencies & Seed Demo Data
-Install backend packages and seed a demo patient account with sample readings:
+### 3. Install Dependencies
+Install backend packages:
 ```bash
 cd server
 npm install
-npm run seed
 ```
-Demo credentials created by the seed script:
-- **Patient:** `demo@sweety.app` / `password123`
-- **Doctor:** `doctor@sweety.app` / `password123` (assigned to `demo@sweety.app` and `ravi@sweety.app`)
 
 Install frontend packages:
 ```bash
@@ -102,19 +98,3 @@ npm test
 - `GET /api/reports?date=YYYY-MM-DD` — Daily, month-to-date, and previous-month summaries
 - `GET /api/doctor/patients` — List patients assigned to the logged-in doctor
 - `GET /api/doctor/patients/:patientId/reports?date=YYYY-MM-DD` — View an assigned patient's reports
-
-## Screenshots / Demo
-*(Add screenshots or a link to a 2–3 minute screen recording here before submitting.)*
-
-## Notes
-### Assumptions
-- Dates are validated as `YYYY-MM-DD` strings against the server's local calendar date so timezone offsets do not shift dates backward or forward.
-- Glucose values are stored as whole numbers in `mg/dl`.
-- The Monthly report always covers the full calendar month immediately before the selected report date (for example, selecting `15 Oct 2026` shows `1 Sep – 30 Sep 2026`, and selecting a date in January shows December of the previous year).
-- JWTs are stored in `localStorage` for simplicity in this single-user assignment scope.
-
-### What I Would Improve With More Time
-- Add React Testing Library tests for the reading form and report views, plus API integration tests against a test PostgreSQL database.
-- Add pagination on `GET /api/readings` (`?page=1&limit=20`) and a line chart for monthly glucose trends.
-- Add a full-stack `docker-compose.yml` to boot database, server, and client together.
-- Add HTTP-only cookie auth or refresh tokens for stronger session security.

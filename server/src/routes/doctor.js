@@ -35,6 +35,36 @@ router.get('/patients', async (req, res) => {
   }
 });
 
+router.post('/patients', async (req, res) => {
+  try {
+    const email = (req.body.email || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ message: 'Please enter a valid patient email.' });
+    }
+
+    const patientRes = await pool.query(
+      "SELECT id, name, email FROM users WHERE email = $1 AND role = 'patient'",
+      [email]
+    );
+    if (patientRes.rows.length === 0) {
+      return res.status(404).json({ message: 'No patient account found with that email.' });
+    }
+
+    const patient = patientRes.rows[0];
+    await pool.query(
+      `INSERT INTO doctor_patients (doctor_id, patient_id)
+       VALUES ($1, $2)
+       ON CONFLICT DO NOTHING`,
+      [req.user.id, patient.id]
+    );
+
+    return res.status(201).json({ patient });
+  } catch (err) {
+    console.error('Assign patient error:', err);
+    return res.status(500).json({ message: 'Failed to assign patient.' });
+  }
+});
+
 router.get('/patients/:patientId/reports', async (req, res) => {
   try {
     const patientId = Number(req.params.patientId);

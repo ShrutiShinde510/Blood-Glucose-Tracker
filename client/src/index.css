@@ -235,7 +235,8 @@ a:hover {
   gap: 8px;
 }
 
-.filter-group input[type='date'] {
+.filter-group input[type='date'],
+.filter-group input[type='email'] {
   padding: 6px 10px;
   border: 1px solid #cbd5e1;
   border-radius: 6px;

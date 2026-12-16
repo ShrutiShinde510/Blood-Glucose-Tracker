@@ -36,10 +36,10 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
-  async function register(name, email, password) {
+  async function register(name, email, password, role = 'patient') {
     const data = await apiRequest('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, role }),
     });
     localStorage.setItem('sweety_token', data.token);
     setUser(data.user);

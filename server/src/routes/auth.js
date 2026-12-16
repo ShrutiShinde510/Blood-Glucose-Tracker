@@ -19,6 +19,7 @@ router.post('/register', async (req, res) => {
     const name = (req.body.name || '').trim();
     const email = (req.body.email || '').trim().toLowerCase();
     const password = req.body.password || '';
+    const role = req.body.role === 'doctor' ? 'doctor' : 'patient';
 
     if (!name) {
       return res.status(400).json({ message: 'Name is required.' });
@@ -38,7 +39,7 @@ router.post('/register', async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
     const result = await pool.query(
       'INSERT INTO users (name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id, name, email, role, created_at',
-      [name, email, passwordHash, 'patient']
+      [name, email, passwordHash, role]
     );
 
     const user = result.rows[0];
