@@ -310,3 +310,14 @@ a:hover {
   background: #f9fafb;
   font-size: 0.92rem;
 }
+
+.chart-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.chart-section h3 {
+  margin: 0 0 12px 0;
+  font-size: 1rem;
+}

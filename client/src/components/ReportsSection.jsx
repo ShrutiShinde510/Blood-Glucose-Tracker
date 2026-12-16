@@ -5,6 +5,7 @@ import {
   formatDisplayDate,
   getTodayDateString,
 } from '../constants/slots';
+import MonthlyChart from './MonthlyChart';
 
 function ReportCard({ title, subtitle, summary }) {
   return (
@@ -133,6 +134,8 @@ export default function ReportsSection({ refreshKey }) {
               </ul>
             )}
           </div>
+
+          <MonthlyChart readings={reports.monthToDate.readings} />
         </>
       ) : null}
     </div>
